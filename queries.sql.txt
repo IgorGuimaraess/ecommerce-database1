@@ -1,0 +1,33 @@
+-- Queries complexas
+-- 1. Quantos pedidos por cliente?
+SELECT c.nome, COUNT(p.idPedido) as total_pedidos
+FROM Cliente c 
+LEFT JOIN Pedido p ON c.idCliente = p.idCliente
+GROUP BY c.idCliente;
+
+-- 2. Relação produtos-fornecedores-estoques
+SELECT p.nome as produto, f.razao_social as fornecedor, e.localizacao
+FROM Produto p
+JOIN Fornece fr ON p.idProduto = fr.idProduto
+JOIN Fornecedor f ON fr.idFornecedor = f.idFornecedor
+JOIN Produto_Estoque pe ON p.idProduto = pe.idProduto
+JOIN Estoque e ON pe.idEstoque = e.idEstoque;
+
+-- 3. Vendedor também é fornecedor?
+SELECT c.nome as vendedor, f.razao_social as fornecedor
+FROM Cliente c
+JOIN Cliente_PJ cpj ON c.idCliente = cpj.idCliente
+JOIN Fornecedor f ON cpj.cnpj = f.cnpj;
+
+-- 4. Produtos com atributos derivados
+SELECT nome, valor, (valor * 0.9) as com_desconto
+FROM Produto;
+
+-- 5. Pedidos ordenados
+SELECT * FROM Pedido ORDER BY data_pedido DESC;
+
+-- 6. Categorias com HAVING
+SELECT categoria, AVG(valor) as media_preco
+FROM Produto 
+GROUP BY categoria 
+HAVING AVG(valor) > 100;

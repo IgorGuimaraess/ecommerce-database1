@@ -1,0 +1,113 @@
+-- Criar banco de dados
+DROP DATABASE IF EXISTS ecommerce;
+CREATE DATABASE ecommerce;
+USE ecommerce;
+
+-- Tabela Cliente
+CREATE TABLE Cliente (
+    idCliente INT AUTO_INCREMENT PRIMARY KEY,
+    tipo ENUM('PF', 'PJ') NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    data_cadastro DATE DEFAULT (CURDATE())
+);
+
+-- Tabela Cliente_PF
+CREATE TABLE Cliente_PF (
+    idCliente INT PRIMARY KEY,
+    cpf CHAR(11) UNIQUE NOT NULL,
+    data_nascimento DATE,
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
+);
+
+-- Tabela Cliente_PJ
+CREATE TABLE Cliente_PJ (
+    idCliente INT PRIMARY KEY,
+    cnpj CHAR(14) UNIQUE NOT NULL,
+    razao_social VARCHAR(100) NOT NULL,
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
+);
+
+-- Tabela Produto
+CREATE TABLE Produto (
+    idProduto INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    categoria ENUM('Eletrônico', 'Vestuário', 'Brinquedos', 'Alimentos', 'Móveis') NOT NULL,
+    descricao TEXT,
+    valor FLOAT NOT NULL
+);
+
+-- Tabela Fornecedor
+CREATE TABLE Fornecedor (
+    idFornecedor INT AUTO_INCREMENT PRIMARY KEY,
+    razao_social VARCHAR(100) NOT NULL,
+    cnpj CHAR(14) UNIQUE NOT NULL,
+    contato VARCHAR(50)
+);
+
+-- Tabela Estoque
+CREATE TABLE Estoque (
+    idEstoque INT AUTO_INCREMENT PRIMARY KEY,
+    localizacao VARCHAR(100) NOT NULL,
+    quantidade INT DEFAULT 0
+);
+
+-- Tabela Pedido
+CREATE TABLE Pedido (
+    idPedido INT AUTO_INCREMENT PRIMARY KEY,
+    idCliente INT,
+    status_pedido ENUM('Em processamento', 'Confirmado', 'Em trânsito', 'Entregue', 'Cancelado') DEFAULT 'Em processamento',
+    descricao TEXT,
+    frete FLOAT DEFAULT 0,
+    data_pedido DATE DEFAULT (CURDATE()),
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
+);
+
+-- Tabela Pagamento
+CREATE TABLE Pagamento (
+    idPagamento INT AUTO_INCREMENT PRIMARY KEY,
+    idPedido INT,
+    forma_pagamento ENUM('Cartão Crédito', 'Cartão Débito', 'Boleto', 'PIX', 'Transferência'),
+    valor FLOAT NOT NULL,
+    status_pagamento ENUM('Pendente', 'Aprovado', 'Recusado') DEFAULT 'Pendente',
+    data_pagamento DATE,
+    FOREIGN KEY (idPedido) REFERENCES Pedido(idPedido)
+);
+
+-- Tabela Entrega
+CREATE TABLE Entrega (
+    idEntrega INT AUTO_INCREMENT PRIMARY KEY,
+    idPedido INT,
+    status_entrega ENUM('Preparando', 'Despachado', 'Em trânsito', 'Entregue', 'Extraviado') DEFAULT 'Preparando',
+    codigo_rastreio VARCHAR(50) UNIQUE,
+    data_despacho DATE,
+    data_entrega DATE,
+    FOREIGN KEY (idPedido) REFERENCES Pedido(idPedido)
+);
+
+-- Tabelas de relacionamento
+CREATE TABLE Fornece (
+    idFornecedor INT,
+    idProduto INT,
+    PRIMARY KEY (idFornecedor, idProduto),
+    FOREIGN KEY (idFornecedor) REFERENCES Fornecedor(idFornecedor),
+    FOREIGN KEY (idProduto) REFERENCES Produto(idProduto)
+);
+
+CREATE TABLE Produto_Estoque (
+    idProduto INT,
+    idEstoque INT,
+    quantidade INT DEFAULT 0,
+    PRIMARY KEY (idProduto, idEstoque),
+    FOREIGN KEY (idProduto) REFERENCES Produto(idProduto),
+    FOREIGN KEY (idEstoque) REFERENCES Estoque(idEstoque)
+);
+
+CREATE TABLE Produto_Pedido (
+    idProduto INT,
+    idPedido INT,
+    quantidade INT NOT NULL,
+    PRIMARY KEY (idProduto, idPedido),
+    FOREIGN KEY (idProduto) REFERENCES Produto(idProduto),
+    FOREIGN KEY (idPedido) REFERENCES Pedido(idPedido)
+);
